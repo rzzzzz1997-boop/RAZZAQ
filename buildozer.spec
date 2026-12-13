@@ -1,6 +1,6 @@
 
 [app]
-
+android.accept_sdk_license = True
 title = RAZZAQ AI
 package.name = razzaqai
 package.domain = org.razzaq
