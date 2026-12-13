@@ -19,8 +19,7 @@ android.permissions = INTERNET
 
 android.api = 35
 android.minapi = 23
-android.skip_update = True
+android.skip_update = False
 [buildozer]
 
 log_level = 2
-warn_on_root = 1
