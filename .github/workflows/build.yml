@@ -1,12 +1,4 @@
 
-
-
-
-
-
-
-
-
 name: Build RAZZAQ AI APK
 
 on:
@@ -42,6 +34,10 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             libffi-dev libssl-dev cmake
 
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses
+
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
@@ -55,14 +51,4 @@ jobs:
         with:
           name: RAZZAQ-AI-APK
           path: bin/*.apk
-
-
-
-
-
-
-
-
-
-
 
