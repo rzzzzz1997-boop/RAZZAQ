@@ -18,7 +18,7 @@ fullscreen = 0
 android.permissions = INTERNET
 
 android.api = 35
-android.minapi = 23
+android.minapi = 24
 android.skip_update = False
 [buildozer]
 
