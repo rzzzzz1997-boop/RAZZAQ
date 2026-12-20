@@ -59,9 +59,11 @@ class RazzaqAI(App):
         return self.root_box
 
     def label(self, value, size=17, height=70, color=(0.93, 0.96, 1, 1)):
-        return Label(text=ar(value), font_name=font_name(), font_size=size,
-                     color=color, halign="center", valign="middle",
-                     size_hint_y=None, height=height)
+        lbl = Label(text=ar(value), font_name=font_name(), font_size=size,
+                    color=color, halign="center", valign="middle",
+                    size_hint_y=None, height=height)
+        lbl.bind(width=lambda inst, width: setattr(inst, "text_size", (width - 12, None)))
+        return lbl
 
     def button(self, value, callback, height=58):
         b = Button(text=ar(value), font_name=font_name(), font_size=18,
@@ -134,8 +136,21 @@ class RazzaqAI(App):
         if not (ip.is_private or ip.is_link_local) or ip.is_loopback or ip.is_multicast or ip.is_unspecified:
             self.message("الفحص مرفوض", "يسمح هذا المختبر بالعناوين الخاصة أو المحلية فقط، وليس بعناوين الإنترنت العامة.")
             return
-        self.message("تأكيد التصريح", "تابع فقط إذا كان الجهاز ملكك أو لديك تصريح واضح لفحصه.")
-        self.run_scan(str(ip))
+        self.confirm_scan(str(ip))
+
+    def confirm_scan(self, host):
+        box = BoxLayout(orientation="vertical", padding=12, spacing=10)
+        box.add_widget(self.label("هل تؤكد أن هذا الجهاز ملكك أو لديك تصريح بفحصه؟", 17, 100, (0.08, 0.1, 0.13, 1)))
+        row = BoxLayout(size_hint_y=None, height=50, spacing=8)
+        yes = Button(text=ar("نعم، ابدأ الفحص"), font_name=font_name())
+        no = Button(text=ar("إلغاء"), font_name=font_name())
+        row.add_widget(yes)
+        row.add_widget(no)
+        box.add_widget(row)
+        popup = Popup(title=ar("تأكيد التصريح"), content=box, size_hint=(0.88, 0.42))
+        yes.bind(on_press=lambda *_: (popup.dismiss(), self.run_scan(host)))
+        no.bind(on_press=popup.dismiss)
+        popup.open()
 
     def run_scan(self, host):
         opened = []
@@ -143,7 +158,8 @@ class RazzaqAI(App):
             try:
                 sock = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET, socket.SOCK_STREAM)
                 sock.settimeout(0.28)
-                result = sock.connect_ex((host, port))
+                address = (host, port, 0, 0) if ":" in host else (host, port)
+                result = sock.connect_ex(address)
                 sock.close()
                 if result == 0:
                     opened.append(port)
