@@ -56,7 +56,21 @@ class RazzaqAI(App):
         Window.clearcolor = (0.035, 0.055, 0.09, 1)
         self.root_box = BoxLayout(orientation="vertical", padding=14, spacing=10)
         self.home()
+        Window.bind(on_keyboard=self.on_keyboard)
         return self.root_box
+
+    def on_keyboard(self, window, key, *args):
+        # زر الرجوع في أندرويد يرسل عادةً الرمز 27.
+        if key == 27:
+            popup = getattr(self, "active_popup", None)
+            if popup is not None:
+                popup.dismiss()
+                self.active_popup = None
+                return True
+            if getattr(self, "current_page", "home") != "home":
+                self.home()
+                return True
+        return False
 
     def label(self, value, size=17, height=70, color=(0.93, 0.96, 1, 1)):
         lbl = Label(text=ar(value), font_name=font_name(), font_size=size,
@@ -76,6 +90,7 @@ class RazzaqAI(App):
         self.root_box.clear_widgets()
 
     def home(self, *_):
+        self.current_page = "home"
         self.clear()
         self.root_box.add_widget(self.label("RAZZAQ AI\nمساعد الأمن السيبراني", 25, 112))
         self.root_box.add_widget(self.button("الوضع الدفاعي — دليل التهديدات", self.defense))
@@ -86,6 +101,7 @@ class RazzaqAI(App):
         self.root_box.add_widget(self.label("الفحص الشبكي محصور بعناوين الشبكات الخاصة وبموافقتك.", 13, 54, (0.7, 0.8, 0.88, 1)))
 
     def defense(self, *_):
+        self.current_page = "defense"
         self.clear()
         self.root_box.add_widget(self.label("الوضع الدفاعي — عائلات التهديدات", 20, 64))
         scroll = ScrollView()
@@ -111,6 +127,7 @@ class RazzaqAI(App):
                      "\n\nهذه معلومات توعوية وليست نتيجة فحص أو إثبات إصابة.")
 
     def offense(self, *_):
+        self.current_page = "offense"
         self.clear()
         self.root_box.add_widget(self.label("الوضع الهجومي الأخلاقي", 22, 70))
         self.root_box.add_widget(self.label(
@@ -148,6 +165,8 @@ class RazzaqAI(App):
         row.add_widget(no)
         box.add_widget(row)
         popup = Popup(title=ar("تأكيد التصريح"), content=box, size_hint=(0.88, 0.42))
+        self.active_popup = popup
+        popup.bind(on_dismiss=lambda *_: setattr(self, "active_popup", None))
         yes.bind(on_press=lambda *_: (popup.dismiss(), self.run_scan(host)))
         no.bind(on_press=popup.dismiss)
         popup.open()
@@ -212,6 +231,8 @@ class RazzaqAI(App):
         close = Button(text=ar("حسناً"), font_name=font_name(), size_hint_y=None, height=48)
         content.add_widget(close)
         popup = Popup(title=ar(title), content=content, size_hint=(0.9, 0.78))
+        self.active_popup = popup
+        popup.bind(on_dismiss=lambda *_: setattr(self, "active_popup", None))
         close.bind(on_press=popup.dismiss)
         popup.open()
 
